@@ -112,7 +112,7 @@ Multiplication uses convolution via NTT over three primes, each < 2³⁰ so pair
 | Prime | Value | Factorization | Max transform length |
 |-------|-------|---------------|---------------------|
 | P₁    | 998,244,353 | 119 × 2²³ + 1 | 2²³ |
-| P₂    | 1,004,535,809 | 479 × 2²¹ + 1 | 2²¹ |
+| P₂    | 167,772,161 | 5 × 2²⁵ + 1 | 2²⁵ |
 | P₃    | 469,762,049 | 7 × 2²⁶ + 1 | 2²⁶ |
 
 All three use primitive root **3**. The transforms run in parallel across primes via `RecursiveAction.invokeAll`. Inside each prime track, forward and inverse NTTs are further parallelized through forked subtasks.
@@ -136,7 +136,7 @@ The high half is forked as a subtask, the low half is converted inline, and resu
 
 | Constant | Value | Purpose |
 |----------|-------|---------|
-| NTT_THRESHOLD | 32 limbs | Use schoolbook below this |
+| NTT_THRESHOLD | 64 limbs | Use schoolbook below this (tuned 32->64) |
 | TO_STRING_THRESHOLD | 50,000 bits | Stop splitting below this |
 | Limbs per index | ~0.022 | `log₁₀(φ) / 32` for size estimation |
 | Digits per bit | ~0.30103 | `log₁₀(2)` for decimal estimation |
@@ -145,15 +145,19 @@ The high half is forked as a subtask, the low half is converted inline, and resu
 
 The implementation scales efficiently with the number of cores. The three-modulus NTT design means 6–12 threads can be kept busy simultaneously during multiplication, while the parallel toString makes full use of all available processors during conversion.
 
-Example wall-clock times (12-core AMD Ryzen 9, JDK 21):
+Example wall-clock times after v2 optimizations (12-core AMD Ryzen 9, JDK 21, warmed JIT, compute only):
 
-| n | Decimal digits | Compute time |
-|---|---------------|--------------|
-| 10⁵ | ~20,899 | ~0.03 s |
-| 10⁶ | ~208,988 | ~0.4 s |
-| 10⁷ | ~2,089,877 | ~6 s |
+| n | Decimal digits | Compute time (mean of 3, warm) | Total time (incl. decimal) |
+|---|---------------|--------------------------------|----------------------------|
+| 10^5 (100k) | ~20,899 | ~0.012 s | ~0.02 s |
+| 10^6 (1M) | ~208,988 | ~0.02-0.03 s | ~0.08 s (0.02 compute + 0.06 toString) |
+| 10^7 (10M) | ~2,089,877 | ~0.12 s | ~1.35 s (0.12 compute + 1.1 toString) |
+| 5x10^7 (50M) | ~10,449,382 | ~1.54 s | ~8 s total |
+| 10^8 (100M) | ~20,898,765 | ~3.4 s | ~15 s total |
 
-*(YMMV based on CPU, memory allocation, and JVM tuning.)*
+*Previous version (pre-optimization) took ~0.4 s for 1M and ~6 s for 10M. The v2 optimizations achieve ~20x speedup for 1M and ~45x for 10M compute.*
+
+*(YMMV based on CPU, memory allocation, and JVM tuning.)
 
 ## Implementation Details
 

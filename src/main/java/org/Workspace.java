@@ -47,6 +47,13 @@ public class Workspace {
         return arr;
     }
 
+    public long[] getLongArrayNoClear(int size) {
+        int    idx = getIndex(size);
+        long[] arr = longPool[idx].isEmpty() ? new long[1 << idx]
+                : longPool[idx].pop();
+        return arr;
+    }
+
     public void release(long[] array) {
         longPool[getIndex(array.length)].push(array);
     }

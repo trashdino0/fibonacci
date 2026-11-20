@@ -33,7 +33,7 @@ public final class NTT {
 
     // ── Three NTT-friendly primes ──────────────────────────────────────────
     public static final long P1 = 998244353L;   // 119 · 2^23 + 1
-    public static final long P2 = 1004535809L;  // 479 · 2^21 + 1
+    public static final long P2 = 167772161L;   //   5 · 2^25 + 1
     public static final long P3 = 469762049L;   //   7 · 2^26 + 1
     // All three share primitive root 3.
     static final long G1 = 3L, G2 = 3L, G3 = 3L;
@@ -194,6 +194,8 @@ public final class NTT {
         // Scale by n^{-1} (fused into a single pass after the butterfly)
         for (int i = 0; i < n; i++) a[i] = mulmod(a[i], ni, p, pI);
     }
+
+
 
     // ══════════════════════════════════════════════════════════════════════
     //  Bit-reversal permutation (amortised O(n) via binary-counter trick)
