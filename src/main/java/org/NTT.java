@@ -31,7 +31,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class NTT {
 
-    // ── Three NTT-friendly primes ──────────────────────────────────────────
     public static final long P1 = 998244353L;   // 119 · 2^23 + 1
     public static final long P2 = 167772161L;   //   5 · 2^25 + 1
     public static final long P3 = 469762049L;   //   7 · 2^26 + 1
@@ -47,7 +46,6 @@ public final class NTT {
     public static final double INV_P3 = 1.0 / P3;
     static final double[] INV_PRIMES = { INV_P1, INV_P2, INV_P3 };
 
-    // ── Root-table caches ──────────────────────────────────────────────────
     // Key = logN * 3 + primeIndex (both logN and primeIndex are small).
     private static final ConcurrentHashMap<Integer, long[]> FWD_CACHE  = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Integer, long[]> INV_CACHE  = new ConcurrentHashMap<>();
@@ -55,9 +53,6 @@ public final class NTT {
 
     private NTT() {}
 
-    // ══════════════════════════════════════════════════════════════════════
-    //  Barrett modular multiplication
-    // ══════════════════════════════════════════════════════════════════════
 
     /**
      * Returns (a * b) mod p using Barrett reduction.
@@ -73,9 +68,6 @@ public final class NTT {
         return r;
     }
 
-    // ══════════════════════════════════════════════════════════════════════
-    //  Root-of-unity table construction
-    // ══════════════════════════════════════════════════════════════════════
 
     /**
      * Build the layered root table for a DIT NTT of size 2^logN.
@@ -133,9 +125,6 @@ public final class NTT {
                 k -> power(1L << logN, PRIMES[pi] - 2L, PRIMES[pi]));
     }
 
-    // ══════════════════════════════════════════════════════════════════════
-    //  In-place DIT NTT
-    // ══════════════════════════════════════════════════════════════════════
 
     /**
      * Forward in-place NTT.  a[0..2^logN) is transformed in-place.
@@ -197,9 +186,6 @@ public final class NTT {
 
 
 
-    // ══════════════════════════════════════════════════════════════════════
-    //  Bit-reversal permutation (amortised O(n) via binary-counter trick)
-    // ══════════════════════════════════════════════════════════════════════
 
     static void bitRev(long[] a, int n) {
         for (int i = 1, j = 0; i < n; i++) {
@@ -210,9 +196,6 @@ public final class NTT {
         }
     }
 
-    // ══════════════════════════════════════════════════════════════════════
-    //  Arithmetic utilities
-    // ══════════════════════════════════════════════════════════════════════
 
     public static long power(long base, long exp, long mod) {
         long res = 1L;
